@@ -1,0 +1,110 @@
+# ---------- INITIAL BOARD ----------
+initialBoard = [" " for i in range(10)]  # 1-9 index used
+
+# ---------- PRINT BOARD ----------
+def printBoard(board):
+    print('   |   |')
+    print(' ' + board[1] + ' | ' + board[2] + ' | ' + board[3])
+    print('   |   |')
+    print('-----------')
+    print('   |   |')
+    print(' ' + board[4] + ' | ' + board[5] + ' | ' + board[6])
+    print('   |   |')
+    print('-----------')
+    print('   |   |')
+    print(' ' + board[7] + ' | ' + board[8] + ' | ' + board[9])
+    print('   |   |')
+    print("==========================================================")
+
+# ---------- CHECK WINNER ----------
+def checkWinner(board, player):
+    wins = [
+        [1,2,3],[4,5,6],[7,8,9],   # صفوف
+        [1,4,7],[2,5,8],[3,6,9],   # أعمدة
+        [1,5,9],[3,5,7]            # أقطار
+    ]
+    for w in wins:
+        if board[w[0]] == board[w[1]] == board[w[2]] == player:
+            return True
+    return False
+
+# ---------- CHECK DRAW ----------
+def checkDraw(board):
+    return " " not in board[1:]  
+
+# ---------- MINIMAX ----------
+def minimax(board, is_max):
+    if checkWinner(board, 'O'):
+        return 1
+    if checkWinner(board, 'X'):
+        return -1
+    if checkDraw(board):
+        return 0
+
+    if is_max:  
+        best = -1000
+        for i in range(1,10):
+            if board[i] == ' ':
+                board[i] = 'O'
+                val = minimax(board, False)
+                board[i] = ' '
+                best = max(best, val)
+        return best
+    else:  
+        best = 1000
+        for i in range(1,10):
+            if board[i] == ' ':
+                board[i] = 'X'
+                val = minimax(board, True)
+                board[i] = ' '
+                best = min(best, val)
+        return best
+
+# ---------- BEST MOVE FOR COMPUTER ----------
+def bestMove(board):
+    best_val = -1000
+    move = -1
+    for i in range(1,10):
+        if board[i] == ' ':
+            board[i] = 'O'
+            move_val = minimax(board, False)
+            board[i] = ' '
+            if move_val > best_val:
+                best_val = move_val
+                move = i
+    return move
+
+# ---------- MAIN GAME LOOP ----------
+def playGame():
+    board = [" " for i in range(10)]
+    print("Welcome to Tic-Tac-Toe!")
+    printBoard(board)
+    while True:
+        # دور الإنسان
+        move = int(input("Enter your move (1-9): "))
+        if board[move] != ' ':
+            print("Invalid move! Try again.")
+            continue
+        board[move] = 'X'
+        printBoard(board)
+        if checkWinner(board, 'X'):
+            print("Congratulations! You win!")
+            break
+        if checkDraw(board):
+            print("It's a draw!")
+            break
+
+        # دور الكمبيوتر
+        print("Computer is making a move...")
+        move = bestMove(board)
+        board[move] = 'O'
+        printBoard(board)
+        if checkWinner(board, 'O'):
+            print("Computer wins!")
+            break
+        if checkDraw(board):
+            print("It's a draw!")
+            break
+
+# ---------- RUN THE GAME ----------
+playGame()
